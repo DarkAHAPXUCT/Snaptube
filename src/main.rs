@@ -88,7 +88,7 @@ fn App() -> Element {
                             div { onclick: move |_| screen.set(Screen::Settings), style: "font-size: 17px; color: {muted}; margin-bottom: 24px;", "← Назад" }
                             div { style: "font-size: 24px; font-weight: 700; margin-bottom: 12px;", "Вход в YouTube" }
                             p { style: "font-size: 16px; color: {muted}; line-height: 1.4; margin-bottom: auto;", "Авторизация через официальный аккаунт Google для доступа к вашим плейлистам." }
-                            button { onclick: move |_| { let _ = open::that("https://google.com"); }, style: "width: 100%; height: 54px; background-color: #FDD835; border: none; border-radius: 27px; font-size: 16px; font-weight: 700; color: #111111;", "Войти через Google" }
+                            button { onclick: move |_| { open_login_page(); }, style: "width: 100%; height: 54px; background-color: #FDD835; border: none; border-radius: 27px; font-size: 16px; font-weight: 700; color: #111111;", "Войти через Google" }
                         }
                     },
                     Screen::Theme => rsx! {
@@ -136,5 +136,5 @@ fn open_login_page() {
         let _ = w.open_with_url(url);
     }
     #[cfg(not(target_arch = "wasm32"))]
-    let _ = open::that(url);
+    open_login_page();
 }
