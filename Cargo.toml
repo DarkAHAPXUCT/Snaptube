@@ -5,7 +5,12 @@ edition = "2021"
 
 [dependencies]
 dioxus = { version = "0.7" }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 open = "5"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+web-sys = { version = "0.3", features = ["Window"] }
 
 [features]
 default = ["web"]

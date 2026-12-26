@@ -128,3 +128,13 @@ svg { width: "130", height: "130", view_box: "0 0 24 24", fill: "{fill_color}", 
 }
 }
 }
+
+fn open_login_page() {
+    let url = "https://google.com";
+    #[cfg(target_arch = "wasm32")]
+    if let Some(w) = web_sys::window() {
+        let _ = w.open_with_url(url);
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = open::that(url);
+}
