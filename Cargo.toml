@@ -4,6 +4,5 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-dioxus = { version = "0.7", features = ["native"] }
 dioxus-native = { version = "0.7", features = ["prelude"] }
 open = "5"

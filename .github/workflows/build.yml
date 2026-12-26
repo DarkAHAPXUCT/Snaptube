@@ -44,7 +44,7 @@ jobs:
         run: cargo binstall dioxus-cli@0.7.1 --no-confirm
 
       - name: Build Native Android APK
-        run: dx bundle --verbose --platform android --release --target aarch64-linux-android
+        run: dx bundle --verbose --platform android --no-default-features --release --target aarch64-linux-android
 
       - name: Sign APK with your Keystore
         run: |
