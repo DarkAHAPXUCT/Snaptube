@@ -1,0 +1,7 @@
+[application]
+name = "Snaptube"
+default_platform = "android"
+
+[bundle]
+identifier = "com.snaptube"
+publisher = "DarkAHAPXUCT"
