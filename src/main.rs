@@ -1,9 +1,9 @@
-use dioxus_native::prelude::*;
+use dioxus::prelude::*;
 
 #[derive(Clone, Copy, PartialEq)]
 enum Screen { Search, YouTube, Music, Player, Settings, Account, Theme }
 
-fn main() { dioxus_native::launch(App); }
+fn main() { dioxus::launch(App); }
 
 #[component]
 fn App() -> Element {

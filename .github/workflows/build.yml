@@ -1,4 +1,4 @@
-name: Build Dioxus Native APK
+name: Build Universal Wasm & Android
 
 on:
   push:
@@ -6,58 +6,52 @@ on:
   workflow_dispatch:
 
 jobs:
+  build-wasm-pwa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: cargo-bins/cargo-binstall@main
+      - run: cargo binstall dioxus-cli@0.7.1 --no-confirm
+      - run: dx bundle --platform web --release --features web --no-default-features
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Snaptube-WebAssembly-PWA
+          path: target/dx/snaptube/release/web/public
+
   build-android:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Java 17
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: 'zulu'
           java-version: '17'
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v4.0.4
+      - uses: android-actions/setup-android@v4.0.4
         with:
           packages: 'build-tools;34.0.0 platforms;android-34 ndk;26.3.11579264'
-
-      - name: Set Android Env
-        run: |
+      - run: |
           echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
           echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/26.3.11579264" >> $GITHUB_ENV
-
-      - name: Decode Keystore
-        run: |
+      - run: |
           echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > ${{ github.workspace }}/snaptube-release.jks
-
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android
-
-      - name: Install cargo-binstall
-        uses: cargo-bins/cargo-binstall@main
-
-      - name: Install dioxus-cli
-        run: cargo binstall dioxus-cli@0.7.1 --no-confirm
-
-      - name: Build Native Android APK
-        run: dx bundle --verbose --platform android --release --target aarch64-linux-android
-
-      - name: Sign APK with your Keystore
-        run: |
+      - uses: cargo-bins/cargo-binstall@main
+      - run: cargo binstall dioxus-cli@0.7.1 --no-confirm
+      - run: dx bundle --platform android --release --target aarch64-linux-android --features mobile --no-default-features
+      - run: |
           UNSIGNED_APK=$(find target/dx -name "*.apk" | head -n 1)
           $ANDROID_SDK_ROOT/build-tools/34.0.0/apksigner sign \
             --ks ${{ github.workspace }}/snaptube-release.jks \
             --ks-pass pass:${{ secrets.ANDROID_KEYSTORE_PASSWORD }} \
             --key-pass pass:${{ secrets.ANDROID_KEY_PASSWORD }} \
-            --out Snaptube-Native-Signed.apk \
+            --out Snaptube-Signed.apk \
             "$UNSIGNED_APK"
-
-      - name: Upload Signed Native APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: Snaptube-Native-Signed-APK
-          path: Snaptube-Native-Signed.apk
+          name: Snaptube-Android-Signed-APK
+          path: Snaptube-Signed.apk
