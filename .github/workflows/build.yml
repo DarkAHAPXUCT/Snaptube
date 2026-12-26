@@ -37,14 +37,14 @@ jobs:
         with:
           targets: aarch64-linux-android
 
+      - name: Install cargo-binstall
+        uses: cargo-bins/cargo-binstall@main
+
       - name: Install dioxus-cli
-        run: |
-          curl -L --proto '=https' --tlsv1.2 -sSf https://githubusercontent.com | bash
-          cargo binstall dioxus-cli@0.7.1 --no-confirm
+        run: cargo binstall dioxus-cli@0.7.1 --no-confirm
 
       - name: Build Native Android APK
-        run: |
-          dx bundle --platform android --release --target aarch64-linux-android
+        run: dx bundle --platform android --release --target aarch64-linux-android
 
       - name: Sign APK with your Keystore
         run: |
